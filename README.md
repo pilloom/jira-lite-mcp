@@ -152,6 +152,50 @@ personalizados a incluir, por su nombre visible o su identificador.
 | `jira_move_issues` | Mover issues, con sus hijos, a otro proyecto de la misma instancia: primero un plan, después la ejecución |
 | `jira_copy_issues` | Copiar issues, con sus hijos, a otro proyecto de la misma instancia sin tocar los originales: primero un plan, después la ejecución |
 
+### Personas: de dónde sacar el `accountId`
+
+Toda persona que devuelve una lectura viene como objeto, con su nombre para leerla y su
+`accountId` para escribir:
+
+```json
+{ "assignee": { "displayName": "Ana Pérez", "accountId": "712020:f8381d70-…" } }
+```
+
+Un campo vacío —un issue sin asignar— es `null`, no un objeto con valores nulos.
+
+| Herramienta | Campos con persona |
+|---|---|
+| `jira_my_work` | `user`: la cuenta del token |
+| `jira_get_issue`, `jira_search` | `assignee` |
+| `jira_explain_issue` | `assignee`, `reporter`, `comments[].author` |
+| `jira_get_worklog` | `worklogs[].author` |
+| `jira_list_projects` | `projects[].lead` |
+| `jira_claim_issue` | `assignee`: quién la tiene, releído después de escribir |
+
+Al escribir, la persona se pasa **en el parámetro de siempre, con el `accountId` como valor**:
+
+| Para | Parámetro | Herramientas |
+|---|---|---|
+| Asignar | `assignee` | `jira_create_issue`, `jira_update_issue` |
+| Añadir observadores | `watchers` | `jira_create_issue`, `jira_update_issue` |
+| Mencionar | `@[accountId]` dentro del texto | comentarios, descripciones, campos `textarea` |
+
+```json
+{ "project": "LAN", "issueType": "Tarea", "summary": "…", "assignee": "712020:f8381d70-…" }
+```
+
+- **No existe `assigneeAccountId`** ni ningún `…AccountId`: son nombres de otros servidores de
+  Jira. Se rechazan diciendo cuál es el bueno.
+- **Por `accountId` mejor que por nombre.** `assignee` admite también correo o nombre visible,
+  pero un nombre puede coincidir con varias personas: si coincide con varias se rechaza, y si
+  coincide con una sola por casualidad, asigna a esa sin avisar.
+- **Para asignarse a uno mismo** al crear, el `accountId` de `user` en `jira_my_work`. Para tomar
+  una tarea que ya existe, `jira_claim_issue`.
+- **No copiar un `accountId` escrito en una guía o un documento**: sacarlo de una lectura. Un
+  literal acaba sustituyendo a la regla, y si era de otra persona asigna a quien no toca.
+- El correo no se devuelve: Jira lo oculta según la privacidad de cada cuenta, y no hace falta
+  para escribir.
+
 ---
 
 ## Notas de uso

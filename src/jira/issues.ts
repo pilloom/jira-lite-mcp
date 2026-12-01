@@ -1,6 +1,7 @@
 import { adfToMarkdown } from './adf.js';
 import { createJiraClient } from './client.js';
 import { handleJiraError } from './error.js';
+import { toPerson } from './users.js';
 import {
     extraFieldIds,
     readExtraFields,
@@ -16,7 +17,7 @@ interface JiraApiIssueResponse {
         status: { name: string };
         issuetype: { name: string };
         priority: { name: string } | null;
-        assignee: { displayName: string } | null;
+        assignee: unknown;
         parent?: {
             key: string;
             fields: { summary: string };
@@ -78,7 +79,7 @@ export async function getIssue(
             type: fields.issuetype.name,
             status: fields.status.name,
             priority: fields.priority?.name ?? null,
-            assignee: fields.assignee?.displayName ?? null,
+            assignee: toPerson(fields.assignee),
             parent: fields.parent
                 ? {
                       key: fields.parent.key,

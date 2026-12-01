@@ -25,7 +25,7 @@ export const updateIssueTool = {
             .string()
             .optional()
             .describe(
-                'Persona asignada: correo, nombre visible o accountId. Ejemplo: alguien@example.com',
+                'Persona asignada: correo, nombre visible o accountId. Mejor el accountId, porque un nombre puede coincidir con varias personas: el propio lo da jira_my_work en "user", y el de otra persona, cualquier lectura en la que aparezca (assignee, reporter, author). No copiar un accountId escrito en una guía: sacarlo de esas lecturas',
             ),
         originalEstimate: z
             .string()

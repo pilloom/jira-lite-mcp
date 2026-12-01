@@ -3,6 +3,7 @@ import { createJiraClient } from './client.js';
 import { handleJiraError } from './error.js';
 import { markdownToAdf } from './markdown.js';
 import { resolveMentions } from './mentions.js';
+import { toPerson } from './users.js';
 
 import type {
     JiraWorklogEntry,
@@ -19,9 +20,7 @@ interface JiraApiWorklogResponse {
 
 interface JiraApiWorklogEntry {
     id: string;
-    author: {
-        displayName: string;
-    };
+    author: unknown;
     timeSpent: string;
     timeSpentSeconds: number;
     started: string;
@@ -132,7 +131,7 @@ export async function getWorklog(issueKey: string): Promise<JiraWorklogList> {
 
         const entries: JiraWorklogEntry[] = list.data.worklogs.map((entry) => ({
             id: entry.id,
-            author: entry.author.displayName,
+            author: toPerson(entry.author)!,
             timeSpent: entry.timeSpent,
             timeSpentSeconds: entry.timeSpentSeconds,
             started: entry.started.slice(0, 10),

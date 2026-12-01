@@ -7,6 +7,7 @@ import {
     resolveExtraFields,
 } from './extra-fields.js';
 import { getTransitions } from './transitions.js';
+import { toPerson } from './users.js';
 
 import type {
     JiraIssueContext,
@@ -27,9 +28,7 @@ interface JiraApiRelatedIssue {
 
 interface JiraApiComment {
     id: string;
-    author: {
-        displayName: string;
-    };
+    author: unknown;
     created: string;
     body: unknown;
 }
@@ -41,8 +40,8 @@ interface JiraApiIssueContext {
         status: { name: string };
         issuetype: { name: string };
         priority: { name: string } | null;
-        assignee: { displayName: string } | null;
-        reporter: { displayName: string } | null;
+        assignee: unknown;
+        reporter: unknown;
         created: string;
         updated: string;
         description: unknown;
@@ -160,7 +159,7 @@ export async function explainIssue(
             .slice(-RECENT_COMMENTS)
             .map((comment) => ({
                 id: comment.id,
-                author: comment.author.displayName,
+                author: toPerson(comment.author)!,
                 created: comment.created.slice(0, 10),
                 body: adfToMarkdown(comment.body) ?? '',
             }));
@@ -177,8 +176,8 @@ export async function explainIssue(
             type: fields.issuetype.name,
             status: fields.status.name,
             priority: fields.priority?.name ?? null,
-            assignee: fields.assignee?.displayName ?? null,
-            reporter: fields.reporter?.displayName ?? null,
+            assignee: toPerson(fields.assignee),
+            reporter: toPerson(fields.reporter),
             created: fields.created.slice(0, 10),
             updated: fields.updated.slice(0, 10),
             labels: fields.labels,

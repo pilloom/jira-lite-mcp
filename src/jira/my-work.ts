@@ -1,5 +1,5 @@
 import { runJql } from './search.js';
-import { getCurrentUser } from './users.js';
+import { getCurrentUser, toPerson } from './users.js';
 
 import type { JiraMyWorkResult, JiraWorkItem } from '../types/jira.js';
 
@@ -68,7 +68,8 @@ export async function getMyWork(
     }));
 
     return {
-        user: user.displayName,
+        // Sin el correo que trae `getCurrentUser`: no hace falta para asignar.
+        user: toPerson(user)!,
         count: issues.length,
         hasMore: page.hasMore,
         issues,

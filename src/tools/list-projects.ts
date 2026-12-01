@@ -8,7 +8,7 @@ export const listProjectsTool = {
     name: 'jira_list_projects',
 
     description:
-        'Lista los proyectos de Jira visibles para la cuenta autenticada, con su clave, nombre, tipo y responsable. Sirve para averiguar la clave de un proyecto a partir de su nombre, que es lo que necesitan el resto de herramientas.',
+        'Lista los proyectos de Jira visibles para la cuenta autenticada, con su clave, nombre, tipo y responsable ({displayName, accountId}). Sirve para averiguar la clave de un proyecto a partir de su nombre, que es lo que necesitan el resto de herramientas.',
 
     inputSchema: z.strictObject({
         query: z
