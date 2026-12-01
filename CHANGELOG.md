@@ -10,6 +10,53 @@ hay compilado, o si quedó por detrás.
 
 ---
 
+## 2.0.0 — 2026-12-01
+
+### Las personas vienen con su `accountId` ⚠️ incompatible
+
+Las lecturas devolvían a las personas solo por su nombre visible, así que no había forma de
+asignar por `accountId` sin resolverlo antes por el nombre, que es justo lo que las guías de los
+equipos prohíben. Ahora cada persona es un objeto:
+
+```json
+{ "assignee": { "displayName": "Ana Pérez", "accountId": "712020:f8381d70-…" } }
+```
+
+Cambian de tipo —de texto a objeto, o `null` si están vacíos— estos campos:
+
+| Herramienta | Campos |
+|---|---|
+| `jira_my_work` | `user` |
+| `jira_get_issue`, `jira_search` | `assignee` |
+| `jira_explain_issue` | `assignee`, `reporter`, `comments[].author` |
+| `jira_get_worklog` | `worklogs[].author` |
+| `jira_list_projects` | `projects[].lead` |
+
+**Es un cambio incompatible**: quien leía `assignee` como texto ahora recibe un objeto, con el
+nombre en `assignee.displayName`. Los nombres de los campos no cambian. Es la misma forma que ya
+devolvían `jira_claim_issue` y el alta de `jira_create_issue`, así que el servidor queda con una
+sola forma para las personas.
+
+No se añaden campos sueltos como `assigneeAccountId`: ese es el nombre del parámetro de otro
+servidor de Jira, y verlo en una respuesta invitaría a pasarlo al crear o editar, donde se
+rechaza. Para escribir, el parámetro sigue siendo `assignee`, con el `accountId` como valor. El
+correo no se devuelve.
+
+**Qué revisar en las guías de los equipos:**
+
+- El paso «resolver el `accountId` con `jira_my_work`» ya se puede ejecutar: está en
+  `user.accountId`.
+- Cualquier `accountId` escrito a mano en una guía, junto a la regla de asignar por `accountId`:
+  sustituirlo por «sacarlo de `jira_my_work` o de la lectura del issue». Un literal así ya
+  resultó ser de otra persona.
+- Lo que compare o copie `assignee`, `reporter` o `author` como texto: ahora es
+  `.displayName`.
+
+La tabla completa de dónde sale cada `accountId` y en qué parámetro se usa está en el README,
+en «Personas: de dónde sacar el `accountId`».
+
+---
+
 ## 1.15.0 — 2026-11-24
 
 ### `jira_copy_issues`: copiar issues a otro proyecto
