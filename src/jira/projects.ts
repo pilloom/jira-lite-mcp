@@ -1,5 +1,6 @@
 import { createJiraClient } from './client.js';
 import { handleJiraError } from './error.js';
+import { toPerson } from './users.js';
 
 import type { JiraProject, JiraProjectList } from '../types/jira.js';
 
@@ -8,9 +9,7 @@ interface JiraProjectSearchResponse {
         key: string;
         name: string;
         projectTypeKey: string;
-        lead?: {
-            displayName: string;
-        };
+        lead?: unknown;
     }>;
     /** Este endpoint sí informa del total de coincidencias, a diferencia del de JQL. */
     total: number;
@@ -72,7 +71,7 @@ export async function listProjects(
                     key: project.key,
                     name: project.name,
                     type: project.projectTypeKey,
-                    lead: project.lead?.displayName ?? null,
+                    lead: toPerson(project.lead),
                 })),
             );
         }

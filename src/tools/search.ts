@@ -6,7 +6,7 @@ export const searchTool = {
     name: 'jira_search',
 
     description:
-        'Busca issues en Jira usando una consulta JQL. Útil para encontrar tickets por proyecto, estado, asignación, sprint, etc. De cada issue devuelve clave, título, estado y asignado; cualquier otro campo —incluida la DESCRIPCIÓN, que no viene por defecto porque pesa más que todo lo demás junto— hay que nombrarlo en "fields". Un issue sin ese campo no interrumpe la búsqueda, se informa en "warning". "total" dice cuántos issues cumplen la consulta entera y "count" cuántos trae esta página; si "hasMore" es cierto, se pasa el "cursor" que devuelve para traer la siguiente, y así hasta que no venga ninguno.',
+        'Busca issues en Jira usando una consulta JQL. Útil para encontrar tickets por proyecto, estado, asignación, sprint, etc. De cada issue devuelve clave, título, estado y asignado —este como {displayName, accountId}, o null—; cualquier otro campo —incluida la DESCRIPCIÓN, que no viene por defecto porque pesa más que todo lo demás junto— hay que nombrarlo en "fields". Un issue sin ese campo no interrumpe la búsqueda, se informa en "warning". "total" dice cuántos issues cumplen la consulta entera y "count" cuántos trae esta página; si "hasMore" es cierto, se pasa el "cursor" que devuelve para traer la siguiente, y así hasta que no venga ninguno.',
 
     inputSchema: z.strictObject({
         jql: z

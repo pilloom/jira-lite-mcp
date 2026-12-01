@@ -7,6 +7,7 @@ import {
     resolveExtraFields,
 } from './extra-fields.js';
 import { warnAboutJqlNames } from './jql-names.js';
+import { toPerson } from './users.js';
 
 import type { JiraExtraField } from './extra-fields.js';
 
@@ -34,9 +35,7 @@ interface JiraSearchFields {
     status: {
         name: string;
     };
-    assignee: {
-        displayName: string;
-    } | null;
+    assignee: unknown;
     /**
      * Documento ADF: la API v3 nunca devuelve texto plano aquí. Ausente
      * mientras nadie pida el campo.
@@ -313,7 +312,7 @@ export async function searchIssues(
         key: issue.key,
         summary: issue.fields.summary,
         status: issue.fields.status.name,
-        assignee: issue.fields.assignee?.displayName ?? null,
+        assignee: toPerson(issue.fields.assignee),
         ...(wantsDescription && {
             description: adfToMarkdown(issue.fields.description),
         }),

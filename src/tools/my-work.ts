@@ -8,7 +8,7 @@ export const myWorkTool = {
     name: 'jira_my_work',
 
     description:
-        'Devuelve los issues asignados al usuario autenticado que siguen pendientes, ordenados por fecha de actualización. Responde a preguntas como "¿qué tengo pendiente en Jira?". Cada issue incluye clave, título, tipo, estado, prioridad y fecha de última actualización.',
+        'Devuelve los issues asignados al usuario autenticado que siguen pendientes, ordenados por fecha de actualización. Responde a preguntas como "¿qué tengo pendiente en Jira?". Cada issue incluye clave, título, tipo, estado, prioridad y fecha de última actualización. "user" es la cuenta autenticada como {displayName, accountId}: ese accountId es el que se pasa en "assignee" de jira_create_issue o jira_update_issue para asignarse algo a uno mismo (para tomar una tarea ya creada, jira_claim_issue).',
 
     inputSchema: z.strictObject({
         project: z

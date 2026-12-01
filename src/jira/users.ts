@@ -1,7 +1,7 @@
 import { createJiraClient } from './client.js';
 import { handleJiraError } from './error.js';
 
-import type { JiraUser } from '../types/jira.js';
+import type { JiraPerson, JiraUser } from '../types/jira.js';
 
 interface JiraApiUserResponse {
     accountId: string;
@@ -160,4 +160,26 @@ export async function getCurrentUser(): Promise<JiraUser> {
     } catch (error) {
         handleJiraError(error);
     }
+}
+
+/**
+ * Recorta un usuario de Jira a lo que devuelven las lecturas: nombre y
+ * `accountId`.
+ *
+ * 🔴 **Campo a campo, no por tipo.** Jira manda el usuario entero —`self`,
+ * `avatarUrls`, `timeZone` y, según la privacidad de la cuenta, el **correo**—,
+ * y tiparlo con dos campos no lo recorta: pasarlo tal cual colaría todo eso en
+ * la respuesta. Ya ocurrió en `jira_claim_issue` (2026-10-11).
+ */
+export function toPerson(value: unknown): JiraPerson | null {
+    if (typeof value !== 'object' || value === null) {
+        return null;
+    }
+
+    const user = value as { displayName?: unknown; accountId?: unknown };
+
+    return {
+        displayName: String(user.displayName ?? ''),
+        accountId: String(user.accountId ?? ''),
+    };
 }

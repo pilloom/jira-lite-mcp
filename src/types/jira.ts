@@ -1,3 +1,13 @@
+/**
+ * Una persona tal como la devuelven las lecturas: el nombre para leerla y el
+ * `accountId` para escribir. El `accountId` sirve tal cual en `assignee`,
+ * `watchers` y las menciones; el nombre no, porque puede repetirse.
+ */
+export interface JiraPerson {
+    displayName: string;
+    accountId: string;
+}
+
 export interface JiraIssue {
     key: string;
     url: string;
@@ -5,7 +15,7 @@ export interface JiraIssue {
     type: string;
     status: string;
     priority: string | null;
-    assignee: string | null;
+    assignee: JiraPerson | null;
     parent: { key: string; summary: string } | null;
     labels: string[];
     created: string;
@@ -23,7 +33,7 @@ export interface JiraIssueSummary {
     key: string;
     summary: string;
     status: string;
-    assignee: string | null;
+    assignee: JiraPerson | null;
     /** Solo si se pidió en `fields`: pesa más que el resto de la respuesta. */
     description?: string | null;
     /** Solo los campos adicionales que se pidieron por su nombre. */
@@ -68,7 +78,8 @@ export interface JiraWorkItem {
 }
 
 export interface JiraMyWorkResult {
-    user: string;
+    /** La cuenta del token: su `accountId` es el que se usa para asignarse algo. */
+    user: JiraPerson;
     count: number;
     hasMore: boolean;
     issues: JiraWorkItem[];
@@ -87,7 +98,7 @@ export interface JiraCommentUpdateResult extends JiraCommentResult {
 
 export interface JiraWorklogEntry {
     id: string;
-    author: string;
+    author: JiraPerson;
     timeSpent: string;
     timeSpentSeconds: number;
     started: string;
@@ -146,7 +157,7 @@ export interface JiraLinkedIssue extends JiraSubtask {
 export interface JiraIssueComment {
     /** Necesario para eliminar el comentario. */
     id: string;
-    author: string;
+    author: JiraPerson;
     created: string;
     body: string;
 }
@@ -157,8 +168,8 @@ export interface JiraIssueContext {
     type: string;
     status: string;
     priority: string | null;
-    assignee: string | null;
-    reporter: string | null;
+    assignee: JiraPerson | null;
+    reporter: JiraPerson | null;
     created: string;
     updated: string;
     labels: string[];
@@ -186,7 +197,7 @@ export interface JiraProject {
     name: string;
     /** `software`, `service_desk`, `business`… tal y como lo clasifica Jira. */
     type: string;
-    lead: string | null;
+    lead: JiraPerson | null;
 }
 
 export interface JiraProjectList {
@@ -456,7 +467,7 @@ export interface JiraClaimResult {
      * Quién la tiene, **leído de Jira después de escribir**. Es el dato que
      * decide, no el que se pidió.
      */
-    assignee: { accountId: string; displayName: string } | null;
+    assignee: JiraPerson | null;
     status: string;
     /** Presente si ya era de quien llama antes de la llamada. */
     alreadyMine?: boolean;

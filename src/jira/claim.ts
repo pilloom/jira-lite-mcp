@@ -2,9 +2,9 @@ import { createJiraClient } from './client.js';
 import { handleJiraError } from './error.js';
 import { transitionIssue } from './transitions.js';
 import { updateIssue } from './update.js';
-import { getCurrentUser } from './users.js';
+import { getCurrentUser, toPerson } from './users.js';
 
-import type { JiraClaimResult, JiraUser } from '../types/jira.js';
+import type { JiraClaimResult, JiraPerson, JiraUser } from '../types/jira.js';
 
 import type { AxiosInstance } from 'axios';
 
@@ -22,27 +22,7 @@ interface Leido {
     status: string;
     /** `new`, `indeterminate` o `done`. */
     category: string;
-    assignee: { accountId: string; displayName: string } | null;
-}
-
-/**
- * Recorta el usuario de Jira a lo que esta herramienta decide con él.
- *
- * 🔴 **Explícito, no por tipo.** Devolver `fields.assignee` tal cual lo colaba
- * entero en la respuesta —`self`, `avatarUrls`, `timeZone`, `accountType` y el
- * **correo** de la persona— aunque el tipo declarase dos campos: un tipo de
- * menos describe mal la respuesta de Jira, no la recorta. Medido el 2026-10-11
- * llamando a la herramienta ya desplegada.
- */
-function quienEs(assignee: Record<string, unknown> | null): Leido['assignee'] {
-    if (assignee === null) {
-        return null;
-    }
-
-    return {
-        accountId: String(assignee.accountId ?? ''),
-        displayName: String(assignee.displayName ?? ''),
-    };
+    assignee: JiraPerson | null;
 }
 
 async function leer(client: AxiosInstance, issueKey: string): Promise<Leido> {
@@ -73,7 +53,8 @@ async function leer(client: AxiosInstance, issueKey: string): Promise<Leido> {
         // dar por libre lo que ya tiene a alguien dentro es justo el fallo que
         // esta herramienta existe para evitar.
         category: fields.status.statusCategory.key,
-        assignee: quienEs(fields.assignee),
+        // Recortado campo a campo: ver `toPerson`.
+        assignee: toPerson(fields.assignee),
     };
 }
 
