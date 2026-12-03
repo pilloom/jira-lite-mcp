@@ -10,6 +10,35 @@ hay compilado, o si quedó por detrás.
 
 ---
 
+## 2.1.0 — 2026-12-03
+
+### `jira_search` avisa cuando el filtro por Team puede dejar fuera las subtareas
+
+En algunos sitios de Jira el Team que una subtarea hereda de su padre no se
+puede buscar: leída por su clave lo trae, pero ningún predicado sobre el Team
+la devuelve. Medido en un proyecto con 36 subtareas: 0 con `Team IS EMPTY` y
+0 con `Team IS NOT EMPTY`. En otro sitio, con la misma configuración visible,
+sí se encuentran. Jira no da error, así que la búsqueda devolvía las historias
+sin sus subtareas, o cero filas, como si no las hubiera.
+
+Ahora, si la consulta filtra por un campo Team (por nombre, `cf[…]` o
+`customfield_…`) y la página no trae ninguna subtarea, `warning` lo dice y
+explica cómo pedirlas: por su padre, sin el Team
+(`parent in (CLAVE-1, CLAVE-2)`). No avisa si la consulta ya usa `parent` o
+`standardIssueTypes()`, ni si ya trae alguna subtarea. Sí avisa, de más, en
+una consulta que excluye las subtareas por nombre de tipo (`issuetype = Story`).
+
+### `subTaskIssueTypes()` ya no da un aviso falso
+
+`issuetype in subTaskIssueTypes()` avisaba de un tipo de issue llamado
+«subTaskIssueTypes» que no existe. Las funciones de JQL ya no se comprueban
+como nombres.
+
+**Qué revisar en las guías de los equipos:** donde se censen subtareas con un
+filtro por Team, pedirlas además por su padre y unir los dos resultados.
+
+---
+
 ## 2.0.0 — 2026-12-01
 
 ### Las personas vienen con su `accountId` ⚠️ incompatible
