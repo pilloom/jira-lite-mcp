@@ -26,7 +26,7 @@ const WATCHED_FIELDS = new Map([
 ]);
 
 const COMPARISON =
-    /"?\b(status|estado|issuetype|issue\s+type|type|tipo)\b"?\s*(?:=|!=|\bnot\s+in\b|\bin\b)\s*(\([^)]*\)|"[^"]*"|'[^']*'|[^\s()]+)/gi;
+    /"?\b(status|estado|issuetype|issue\s+type|type|tipo)\b"?\s*(?:=|!=|\bnot\s+in\b|\bin\b)\s*(\w+\s*\([^)]*\)|\([^)]*\)|"[^"]*"|'[^']*'|[^\s()]+)/gi;
 
 /** Un valor nombrado en el JQL, con el campo al que se compara. */
 interface NamedValue {
@@ -53,7 +53,9 @@ function isNameWorthChecking(written: string): boolean {
         written !== '' &&
         !/^\d+$/.test(written) &&
         !/^(empty|null)$/i.test(written) &&
-        !written.endsWith('()')
+        // `subTaskIssueTypes()`: antes el nombre de la función se capturaba
+        // sin sus paréntesis y se avisaba de un tipo que no existe.
+        !/^\w+\s*\(.*\)$/.test(written)
     );
 }
 

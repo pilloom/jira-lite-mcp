@@ -7,6 +7,7 @@ import {
     resolveExtraFields,
 } from './extra-fields.js';
 import { warnAboutJqlNames } from './jql-names.js';
+import { describeTeamSubtasks, teamFilterOf } from './team-subtasks.js';
 import { toPerson } from './users.js';
 
 import type { JiraExtraField } from './extra-fields.js';
@@ -36,6 +37,8 @@ interface JiraSearchFields {
         name: string;
     };
     assignee: unknown;
+    /** Solo si la consulta filtra por Team: ver `team-subtasks.ts`. */
+    issuetype?: { subtask?: boolean };
     /**
      * Documento ADF: la API v3 nunca devuelve texto plano aquí. Ausente
      * mientras nadie pida el campo.
@@ -293,12 +296,15 @@ export async function searchIssues(
     // `jira_get_issue`.
     const wantsDescription = native.has('description');
 
+    const teams = await teamFilterOf(jql);
+
     const page = await runJql<JiraSearchFields>(
         jql,
         [
             'summary',
             'status',
             'assignee',
+            ...(teams.length > 0 ? ['issuetype'] : []),
             ...(wantsDescription ? ['description'] : []),
             ...extraFieldIds(extra),
         ],
@@ -328,6 +334,10 @@ export async function searchIssues(
 
     const warning = [
         await warnAboutJqlNames(jql),
+        describeTeamSubtasks(
+            teams,
+            page.issues.filter((issue) => issue.fields.issuetype?.subtask === true).length,
+        ),
         ...[...problems].map(([requested, problem]) =>
             describeProblem(requested, problem),
         ),

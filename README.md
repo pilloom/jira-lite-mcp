@@ -376,6 +376,21 @@ que sí es único. En `jira_get_issue` y `jira_explain_issue` un nombre que no s
 error; en `jira_search` se informa en `warning` y el resto de resultados se devuelve igual,
 porque un issue de otro proyecto no debe tumbar la página entera.
 
+**Filtrar por Team puede dejar fuera las subtareas.** Las subtareas heredan el Team de su
+padre, y leídas por su clave lo traen, pero en algunos sitios de Jira ese valor heredado no se
+puede buscar: ningún predicado sobre el Team las devuelve, ni `= …` ni `IS EMPTY` ni
+`IS NOT EMPTY`. Jira no da error, así que la búsqueda devuelve las historias sin sus subtareas,
+o cero filas, como si no las hubiera. Pasa en unos sitios y en otros no, con la misma
+configuración visible del campo. Cuando `jira_search` filtra por un campo Team y no trae ninguna
+subtarea, lo avisa en `warning`. Las subtareas se piden por su padre, sin el Team:
+
+```
+parent in (REN-55, REN-75) AND statusCategory != Done
+```
+
+El aviso no distingue una consulta que excluye las subtareas a propósito (`issuetype = Story`),
+salvo con `standardIssueTypes()` o si ya pide `parent`.
+
 **Las búsquedas no devuelven el total de coincidencias.** El endpoint de Jira pagina y no
 informa del total, así que `jira_search` devuelve cuántos issues trae (`count`) y si quedan más
 (`hasMore`).
